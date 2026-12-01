@@ -18,6 +18,7 @@ and for AI agents.
 | `lib/youtube/` | `youtube_rss.py`, `youtube_channel.py` | A YouTube channel's RSS feed URL, and a channel found by name | [youtube](docs/youtube.md) |
 | `lib/hacker-news/` | `hacker_news_feed.py`, `hacker_news_comments.py` | Hacker News front page and comment threads | [hacker-news](docs/hacker-news.md) |
 | `lib/rps/` | `rps_feed.py`, `rps_article.py` | Rock Paper Shotgun feed and articles | [rps](docs/rps.md) |
+| `lib/reuters/` | `reuters_feed.py` | Reuters articles, all sections | [reuters](docs/reuters.md) |
 | `lib/air-quality/` | `air_quality_report.py` | Air quality of a place, with the official Malaysian reading | [air-quality](docs/air-quality.md) |
 | `lib/google-maps/` | `google_maps_link.py` | A short Google Maps link expanded to a full place link | [google-maps](docs/google-maps.md) |
 | `lib/rapidbus/` | `rapidbus_buses.py` | Live Rapid Bus positions on a route, with an estimated next stop, its stops, and a map | [rapidbus](docs/rapidbus.md) |

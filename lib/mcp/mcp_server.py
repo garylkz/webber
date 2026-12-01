@@ -211,6 +211,14 @@ def build_rps_feed(args):
     return argv
 
 
+def build_reuters_feed(args):
+    argv = python("reuters/reuters_feed.py")
+    for key in ("start", "count"):
+        if args.get(key) is not None:
+            argv += [f"--{key}", str(args[key])]
+    return argv
+
+
 def build_rps_article(args):
     return python("rps/rps_article.py") + [args["url"]]
 
@@ -353,6 +361,19 @@ def render_rps_feed(data):
     if not isinstance(articles, list):
         return None
     lines = ["Rock Paper Shotgun, newest first:", ""] + feed_lines(articles, int(data.get("start") or 1))
+    if data.get("next_start"):
+        lines += ["", f"More: start={data['next_start']}"]
+    return "\n".join(lines)
+
+
+def render_reuters_feed(data):
+    """A ready-made list for a small model to repeat as is, or None for an unexpected shape."""
+    articles = data.get("articles") if isinstance(data, dict) else None
+    if not isinstance(articles, list):
+        return None
+    lines = ["Reuters, all sections, newest first:", ""]
+    for n, it in enumerate(articles, int(data.get("start") or 1)):
+        lines += [f"{n}. {it['title']}", f"   Published: {it['published']}", f"   Article: {it['url']}"]
     if data.get("next_start"):
         lines += ["", f"More: start={data['next_start']}"]
     return "\n".join(lines)
@@ -540,6 +561,14 @@ async def rps_feed(
     return await result(build_rps_feed, locals(), render_rps_feed)
 
 
+async def reuters_feed(
+    start: number("position to begin at, 1 is the newest (default: 1)") = None,
+    count: number("how many articles (default: all from start)") = None,
+) -> CallToolResult:
+    """Latest Reuters articles across every section (world, business, markets, tech, sports and more), newest first, read through Google News because Reuters has no public feed. Returns a ready-made list: each article's title, its publish time, then its Article link on its own line. Reply with that list exactly as returned, line for line: keep the link of every article, and do not reformat or shorten it."""
+    return await result(build_reuters_feed, locals(), render_reuters_feed)
+
+
 async def rps_article(url: needed_text("a rockpapershotgun.com article URL", RPS_URL)) -> CallToolResult:
     """The text of one Rock Paper Shotgun article."""
     return await result(build_rps_article, locals())
@@ -635,6 +664,7 @@ TOOLS = [
     ("goodreads", goodreads_shelf), ("youtube", youtube_rss), ("youtube", youtube_channel),
     ("hacker-news", hacker_news_feed), ("hacker-news", hacker_news_comments),
     ("rps", rps_feed), ("rps", rps_article),
+    ("reuters", reuters_feed),
 ]
 GROUPS = sorted({group for group, _ in TOOLS})
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=True)
