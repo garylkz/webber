@@ -66,7 +66,7 @@ def test_the_tool_names_are_pinned():
     assert sorted(t.name for t in listed()) == sorted([
         "cinema_list", "cinema_showtimes", "cinema_seat_map", "gsc_films",
         "fourd_results", "northport_enquiry", "meetup_events", "goodreads_shelf",
-        "youtube_rss", "hacker_news_feed", "hacker_news_comments", "rps_feed", "rps_article",
+        "youtube_rss", "hacker_news_feed", "hacker_news_comments", "rps_feed", "rps_article", "reuters_feed",
         "air_quality_report", "google_maps_link", "youtube_channel", "fenrir_realm_novels",
         "sakuraze_novels", "novelight_novels", "rapidbus_buses",
     ])
@@ -397,6 +397,17 @@ def test_the_feeds_render_both_links_on_their_own_lines():
     assert lines[2:5] == ["3. Three", "   Article: https://www.rockpapershotgun.com/three",
                           "   Comments: https://www.rockpapershotgun.com/three?view=comments"]
     assert lines[-1] == "More: start=5"
+
+
+def test_reuters_renders_time_and_link_and_the_next_start():
+    data = {"start": 1, "next_start": 2, "total": 9, "articles": [
+        {"title": "One", "url": "https://news.google.com/rss/articles/x", "published": "2026-12-01T22:21+08:00"}]}
+    assert m.render_reuters_feed(data).splitlines() == [
+        "Reuters, all sections, newest first:", "",
+        "1. One", "   Published: 2026-12-01T22:21+08:00", "   Article: https://news.google.com/rss/articles/x",
+        "", "More: start=2"]
+    assert m.render_reuters_feed({"odd": True}) is None
+    assert argv("reuters_feed", start=2, count=5) == ["reuters/reuters_feed.py", "--start", "2", "--count", "5"]
 
 
 def test_a_feed_call_returns_markdown_and_keeps_the_json(monkeypatch):
